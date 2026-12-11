@@ -6,6 +6,36 @@
   color: var(--navy);
 }
 
+.history-download {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.history-dl-notice {
+  margin: 0 0 10px;
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+.history-dl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.history-dl-btn {
+  flex: 1 1 160px;
+  min-height: 44px;
+}
+.history-dl-empty {
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: var(--muted);
+}
+.history-dl-msg { margin: 10px 0 0; font-weight: 700; color: var(--navy); }
+.history-dl-msg:empty { display: none; }
+.history-dl-msg--error { color: var(--danger); }
+
 .history-intro {
   margin: 0 0 14px;
   padding: 16px;

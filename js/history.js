@@ -66,6 +66,67 @@
     ]);
   }
 
+  var NOTICE_TEXT = '최근 7일(오늘 포함) 기록을 내 기기에 파일로 저장합니다. 파일은 어디에도 업로드·전송되지 않습니다. 예정일 기록은 포함되지 않습니다.';
+  var NO_DATA_TEXT = '내려받을 기록이 없습니다';
+  var FAIL_TEXT = '다운로드에 실패했습니다. 브라우저의 다운로드 차단 여부와 설정을 확인해 주세요.';
+
+  // 다운로드 영역 (window.DailyExport 가 없으면 null → 영역 전체 생략)
+  function downloadSection(initialHasAny) {
+    var ex = window.DailyExport;
+    if (!ex || typeof ex.download !== 'function') return null;
+
+    var statusEl = el('p', { class: 'history-dl-msg', role: 'status' });
+    var alertEl = el('p', { class: 'history-dl-msg history-dl-msg--error', role: 'alert' });
+    var btns = [];
+
+    function setMsg(kind, text) {
+      statusEl.textContent = kind === 'status' ? text : '';
+      alertEl.textContent = kind === 'alert' ? text : '';
+    }
+
+    function run(ext, mime, builder) {
+      try {
+        // 클릭 시점에 최신 데이터로 재계산 (렌더 시점 캐시 금지)
+        var days = ex.rangeDays();
+        var all = DailyStore.getAll();
+        if (!ex.hasAny(all, days)) {
+          setMsg('alert', NO_DATA_TEXT);
+          return;
+        }
+        var name = ex.fileName(days, ext);
+        var content = builder(all, days, new Date());
+        var ok = ex.download(name, mime, content);
+        if (ok) setMsg('status', '파일을 내려받았습니다 (' + name + ')');
+        else setMsg('alert', FAIL_TEXT);
+      } catch (e) {
+        setMsg('alert', FAIL_TEXT);
+      }
+    }
+
+    btns.push(el('button', {
+      type: 'button',
+      class: 'btn btn-ghost history-dl-btn',
+      disabled: !initialHasAny,
+      text: '텍스트(.txt)로 받기',
+      onclick: function () { run('txt', 'text/plain;charset=utf-8', ex.buildText); }
+    }));
+    btns.push(el('button', {
+      type: 'button',
+      class: 'btn btn-ghost history-dl-btn',
+      disabled: !initialHasAny,
+      text: 'JSON(.json)으로 받기',
+      onclick: function () { run('json', 'application/json;charset=utf-8', ex.buildJson); }
+    }));
+
+    return el('div', { class: 'history-download' }, [
+      el('p', { class: 'history-dl-notice', text: NOTICE_TEXT }),
+      el('div', { class: 'history-dl-actions' }, btns),
+      initialHasAny ? null : el('p', { class: 'history-dl-empty', text: NO_DATA_TEXT }),
+      statusEl,
+      alertEl
+    ]);
+  }
+
   function render(container) {
     var days = DailyStore.windowDays();
     var all = DailyStore.getAll();
@@ -80,6 +141,14 @@
     var root = el('section', { class: 'history', 'aria-label': '앞뒤 7일 기록' });
 
     root.appendChild(el('p', { class: 'history-summary', role: 'status', text: count + '/' + DailyStore.windowSize() + '일 기록' }));
+
+    var hasAny = false;
+    try {
+      hasAny = !!(window.DailyExport && window.DailyExport.hasAny(all, window.DailyExport.rangeDays()));
+    } catch (e) { hasAny = false; }
+    var dl = null;
+    try { dl = downloadSection(hasAny); } catch (e) { dl = null; }
+    if (dl) root.appendChild(dl);
 
     if (count === 0) {
       root.appendChild(el('div', { class: 'history-intro' }, [
