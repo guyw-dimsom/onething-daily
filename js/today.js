@@ -7,10 +7,22 @@
   var el = window.DailyUI.el;
   var Store = window.DailyStore;
 
+  var RANGE_MSG = '오늘 기준 앞뒤 7일까지 작성할 수 있습니다.';
+  var pendingNotice = ''; // 범위 밖 date로 진입해 주소를 정리한 뒤 한 번 보여줄 안내
+
   function render(container, params) {
     var query = (params && params.query) || {};
-    var date = (query.date && Store.isEditable(query.date)) ? query.date : Store.today();
-    var days = Store.last7Days();
+    if (query.date && !Store.isEditable(query.date)) {
+      // 범위 밖 날짜: 안내를 남기고 주소를 #/today 로 정리(재렌더 시 안내 표시)
+      pendingNotice = RANGE_MSG;
+      window.App.go('#/today');
+      return;
+    }
+    var initialNotice = pendingNotice;
+    pendingNotice = '';
+    var date = query.date ? query.date : Store.today();
+    var days = Store.windowDays();
+    var total = Store.windowSize();
     var minDate = days[days.length - 1];
     var maxDate = days[0];
 
@@ -55,9 +67,9 @@
 
     function updateProgress() {
       var n = Store.recordedCount();
-      progressText.textContent = n + '/7일 기록';
+      progressText.textContent = n + '/' + total + '일 기록';
       progressBar.textContent = '';
-      for (var i = 0; i < 7; i++) {
+      for (var i = 0; i < total; i++) {
         progressBar.appendChild(el('span', { class: 'today-progress-seg' + (i < n ? ' is-done' : '') }));
       }
     }
@@ -77,7 +89,7 @@
       var v = dateInput.value;
       if (!v || !Store.isEditable(v)) {
         dateInput.value = date; // 범위 밖/빈 값은 되돌림
-        showMessage('error', '오늘을 포함한 최근 7일 안의 날짜만 선택할 수 있습니다.');
+        showMessage('error', RANGE_MSG);
         return;
       }
       if (v === date) return;
@@ -91,16 +103,17 @@
     var header = el('section', { class: 'today-head card', 'aria-label': '기록 날짜와 진행 상황' }, [
       el('div', { class: 'today-date-row' }, [
         el('div', { class: 'today-date-text' }, [
-          el('p', { class: 'today-date-label', text: date === Store.today() ? '오늘의 기록' : '지난 날의 기록' }),
+          el('p', { class: 'today-date-label', text: date === Store.today() ? '오늘의 기록' : (Store.isFuture(date) ? '미리 쓰는 기록' : '지난 날의 기록') }),
           el('p', { class: 'today-date-korean', text: Store.formatKorean(date) }),
-          editBadge
+          editBadge,
+          Store.isFuture(date) ? el('span', { class: 'today-edit-badge', text: '미래 날짜의 기록입니다' }) : null
         ]),
         el('div', { class: 'today-date-pick' }, [
           el('label', { class: 'today-date-pick-label', for: 'today-date', text: '날짜 변경' }),
           dateInput
         ])
       ]),
-      el('div', { class: 'today-progress', role: 'group', 'aria-label': '최근 7일 기록 진행' }, [
+      el('div', { class: 'today-progress', role: 'group', 'aria-label': '앞뒤 7일 기록 진행' }, [
         progressText,
         progressBar
       ])
@@ -255,6 +268,7 @@
     baseline = snapshot();
     updateBadge();
     updateProgress();
+    if (initialNotice) showMessage('error', initialNotice);
   }
 
   window.Screens.today = { render: render };

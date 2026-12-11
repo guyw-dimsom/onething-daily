@@ -101,6 +101,7 @@
 
     var children = [
       el('h2', { class: 'detail-date', text: DailyStore.formatKorean(date) }),
+      DailyStore.isFuture(date) ? el('p', { class: 'detail-note', text: '예정' }) : null,
       el('ol', { class: 'detail-list' }, items),
       errorEl,
       el('div', { class: 'detail-actions' }, [editBtn, delBtn, backBtn])
@@ -108,7 +109,7 @@
     if (!editable) {
       children.push(el('p', {
         id: 'detail-edit-note', class: 'detail-note',
-        text: '최근 7일 기록만 수정할 수 있습니다.'
+        text: '오늘 기준 앞뒤 7일 기록만 수정할 수 있습니다.'
       }));
     }
 

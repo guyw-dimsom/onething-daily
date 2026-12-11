@@ -50,8 +50,27 @@
     return list;
   }
 
+  var WINDOW_SPAN = 7; // 오늘 기준 앞뒤 일수
+  var WINDOW_SIZE = WINDOW_SPAN * 2 + 1; // 15
+
+  // 오늘 기준 +7일(미래) ~ -7일(과거), 내림차순(최신순) 15개
+  function windowDays() {
+    var now = new Date();
+    var list = [];
+    for (var i = WINDOW_SPAN; i >= -WINDOW_SPAN; i--) {
+      // 매번 로컬 연/월/일로 새로 생성 (DST·월/연 경계 안전)
+      list.push(dateToStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i)));
+    }
+    return list;
+  }
+
   function isEditable(date) {
-    return isValidDate(date) && last7Days().indexOf(date) !== -1;
+    return isValidDate(date) && windowDays().indexOf(date) !== -1;
+  }
+
+  // 'YYYY-MM-DD' 문자열은 사전순 비교가 날짜순과 일치
+  function isFuture(date) {
+    return isValidDate(date) && date > today();
   }
 
   function formatKorean(date) {
@@ -141,6 +160,9 @@
 
     today: today,
     last7Days: last7Days,
+    windowDays: windowDays,
+    windowSize: function () { return WINDOW_SIZE; },
+    isFuture: isFuture,
     isEditable: isEditable,
     isValidDate: isValidDate,
     formatKorean: formatKorean,
@@ -148,7 +170,7 @@
 
     recordedCount: function () {
       var all = readAll();
-      return last7Days().filter(function (d) { return hasContent(all[d]); }).length;
+      return windowDays().filter(function (d) { return hasContent(all[d]); }).length;
     }
   };
 
