@@ -70,6 +70,11 @@
   var NO_DATA_TEXT = '내려받을 기록이 없습니다';
   var FAIL_TEXT = '다운로드에 실패했습니다. 브라우저의 다운로드 차단 여부와 설정을 확인해 주세요.';
 
+  var IMG_NOTICE_TEXT = '이미지는 휴대폰 사진첩에서 볼 수 있도록 PNG로 저장됩니다. 기록이 많으면 여러 장으로 나뉩니다.';
+  var IMG_BUSY_TEXT = '이미지를 만드는 중…';
+  var IMG_FAIL_TEXT = '이미지를 만들지 못했습니다. 다른 브라우저에서 다시 시도해 주세요.';
+  var IMG_MULTI_TEXT = '여러 파일 다운로드를 허용해야 모두 저장됩니다.';
+
   // 다운로드 영역 (window.DailyExport 가 없으면 null → 영역 전체 생략)
   function downloadSection(initialHasAny) {
     var ex = window.DailyExport;
@@ -118,8 +123,69 @@
       onclick: function () { run('json', 'application/json;charset=utf-8', ex.buildJson); }
     }));
 
+    // 이미지(PNG) 버튼: DailyExportImage 부재·미지원이면 이 버튼과 안내문만 생략
+    var imgSupported = false;
+    try {
+      var ei = window.DailyExportImage;
+      imgSupported = !!(ei && typeof ei.isSupported === 'function' && ei.isSupported() &&
+        typeof ei.render === 'function' && typeof ei.fileNames === 'function' && typeof ei.save === 'function');
+    } catch (e) { imgSupported = false; }
+
+    var imgBusy = false;
+
+    function setBusy(busy) {
+      imgBusy = busy;
+      btns.forEach(function (b) { b.disabled = busy ? true : !initialHasAny; });
+    }
+
+    function runImage() {
+      if (imgBusy) return;
+      var ei = window.DailyExportImage;
+      var days, all, started = false;
+      try {
+        // 클릭 시점에 최신 데이터로 재계산 (캐시 금지)
+        days = ex.rangeDays();
+        all = DailyStore.getAll();
+        if (!ex.hasAny(all, days)) {
+          setMsg('alert', NO_DATA_TEXT);
+          return;
+        }
+        setBusy(true);
+        started = true;
+        setMsg('status', IMG_BUSY_TEXT);
+        Promise.resolve(ei.render(all, days, new Date())).then(function (blobs) {
+          if (!blobs || !blobs.length) throw new Error('empty');
+          var names = ei.fileNames(days, blobs.length);
+          return Promise.resolve(ei.save(blobs, names)).then(function (ok) {
+            if (!ok) throw new Error('save');
+            var msg = '이미지 ' + blobs.length + '장을 내려받았습니다 (' + names.join(', ') + ')';
+            if (blobs.length >= 2) msg += ' ' + IMG_MULTI_TEXT;
+            setMsg('status', msg);
+          });
+        }).catch(function () {
+          setMsg('alert', IMG_FAIL_TEXT);
+        }).then(function () {
+          setBusy(false);
+        });
+      } catch (e) {
+        setMsg('alert', IMG_FAIL_TEXT);
+        if (started) setBusy(false);
+      }
+    }
+
+    if (imgSupported) {
+      btns.push(el('button', {
+        type: 'button',
+        class: 'btn btn-ghost history-dl-btn history-dl-btn--image',
+        disabled: !initialHasAny,
+        text: '이미지(PNG)로 받기',
+        onclick: runImage
+      }));
+    }
+
     return el('div', { class: 'history-download' }, [
       el('p', { class: 'history-dl-notice', text: NOTICE_TEXT }),
+      imgSupported ? el('p', { class: 'history-dl-notice history-dl-notice--image', text: IMG_NOTICE_TEXT }) : null,
       el('div', { class: 'history-dl-actions' }, btns),
       initialHasAny ? null : el('p', { class: 'history-dl-empty', text: NO_DATA_TEXT }),
       statusEl,

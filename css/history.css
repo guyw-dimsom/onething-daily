@@ -27,6 +27,8 @@
   flex: 1 1 160px;
   min-height: 44px;
 }
+.history-dl-notice--image { margin-top: -4px; }
+.history-dl-msg { overflow-wrap: anywhere; }
 .history-dl-empty {
   margin: 10px 0 0;
   font-weight: 700;
