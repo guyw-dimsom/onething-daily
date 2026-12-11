@@ -1,0 +1,189 @@
+/* Daily Observe - 공통 스타일 */
+:root {
+  --bg: #F5EFE3;
+  --navy: #1F2A44;
+  --gold: #B8924A;
+  --text: #333333;
+  --card: #FFFFFF;
+  --danger: #A12B2B;
+  --muted: #5F5F5F;
+  --line: #E4DAC6;
+  --radius: 12px;
+  --footer-h: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  padding-bottom: calc(var(--footer-h) + 16px);
+  overflow-wrap: anywhere;
+}
+
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 16px 8px;
+}
+
+/* 헤더 */
+.app-header { margin-bottom: 12px; }
+.app-mission {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #86652A; /* 골드 계열, 베이지 배경 대비 4.5:1 이상 */
+}
+.app-title {
+  margin: 4px 0 10px;
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--navy);
+}
+.gold-rule {
+  border: 0;
+  height: 3px;
+  margin: 0;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+/* 탭 */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 16px;
+}
+.tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--navy);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--navy);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.tab[aria-current="page"] {
+  background: var(--navy);
+  color: #fff;
+}
+.tab:hover:not([aria-current="page"]) { background: rgba(31, 42, 68, 0.08); }
+
+/* 화면 영역 */
+.screen { outline: none; min-height: 120px; }
+.screen-error, .screen-empty {
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+.screen-error { border-color: var(--danger); color: var(--danger); }
+
+.storage-notice {
+  margin: 20px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* 하단 고정 문구 */
+.fixed-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: var(--footer-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--navy);
+  border-top: 3px solid var(--gold);
+  z-index: 10;
+}
+.fixed-footer p {
+  max-width: 640px;
+  margin: 0;
+  color: #fff;
+  font-size: 0.875rem;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* 카드 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 2px rgba(31, 42, 68, 0.06);
+}
+
+/* 버튼 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 18px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--card);
+  color: var(--navy);
+}
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn-primary:hover:not(:disabled) { background: #2B3A5E; }
+.btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.btn-danger:hover:not(:disabled) { background: #8A2323; }
+.btn-ghost { background: transparent; color: var(--navy); border-color: var(--navy); }
+.btn-ghost:hover:not(:disabled) { background: rgba(31, 42, 68, 0.08); }
+
+/* 포커스 표시 */
+a:focus-visible, button:focus-visible, input:focus-visible,
+textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.screen:focus { outline: none; }
+
+/* 유틸 */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
