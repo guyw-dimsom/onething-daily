@@ -203,3 +203,69 @@
 
 ## 8. 정리 사항
 - localStorage 테스트 데이터 삭제(키 0개, 테스트 전에도 비어 있었음), 가로챈 `createObjectURL`·`revokeObjectURL`·`click` 원복, 375px 뷰포트 에뮬레이션 해제, 서버(8100) 중지. 소스 코드와 `.claude/launch.json` 변경 없음
+
+---
+
+# 4차 리뷰 (주간 리플렉션)
+
+- 대상: spec 3·5·7·8(15~21)·10항 / `index.html`, `js/app.js`, `js/storage.js`(리플렉션 API), `js/reflection.js`, `css/reflection.css`, `js/today.js`, `js/history.js`
+- 방법: 내장 브라우저(`http://localhost:8100/daily-observe/`)에서 localStorage 시드 + 실제 UI 클릭(7번째 기록 저장·리플렉션 저장/수정/삭제)으로 검증. today.js·history.js 배너 연결은 이번이 첫 실행 검증
+- 판정: **조건부 PASS** (치명 0 / 주요 1 / 경미 2)
+
+## 1. spec 7항 리플렉션 체크리스트 (10개)
+| # | 항목 | 결과 | 근거 |
+|---|------|------|------|
+| 1 | 제목·안내문·질문 3개·마무리·출처가 10.2 원문과 일치 | PASS | 제목 `Weekly Reflection \| 일주일 후 리플렉션`, 안내, QUESTION 01~03, 마무리, `원씽고랩 \| ONE THING GO LAB, 18쪽` 모두 일치(DOM 텍스트 대조) |
+| 2 | 6일 이하: "N/7일" 진행률·안내만, 입력·배너 없음 | PASS | 6일: `6/7일` + 안내문, textarea 0, 화면 A·B 배너 0. 0일(빈 저장소)·손상 `dailyObserve.v1`도 `0/7일` |
+| 3 | 7일째 저장 직후 화면 A 배너, 화면 B 상단, 링크 이동, 닫기 | PASS | 6일 상태에서 화면 A에서 7번째 기록 저장 직후 배너 즉시 표시(재저장해도 1개), 화면 B `.history` 첫 자식이 배너, 「리플렉션 하기」→`#/reflection`, 「닫기」→배너 제거·sessionStorage 키 기록, 이후 A·B에서 미표시 |
+| 4 | 대상 7일 오름차순·읽기 전용·접기/펼치기·기록 없는 날·질문 라벨 | PASS | 12-05~12-11 오름차순, 기본 접힘(`open=false`), 「모두 펼치기」↔「모두 접기」 동작, 질문 1~5 라벨·미작성 "(작성하지 않음)". "(기록 없음)"은 미저장 상태에선 대상 7일이 모두 기록 있는 날이라 화면상 도달 불가(코드만 확인, 미검증) |
+| 5 | 저장 후 새로고침 유지, 재방문 불러와 수정, 모두 빈 값이면 저장 불가 | PASS | 새로고침 후 값·삭제 버튼 유지, r2 수정 저장 반영(키 1개 유지), 빈값·공백만 입력 시 "질문에 하나 이상 답해 주세요." 및 저장소 미기록 |
+| 6 | 삭제(확인창) 후 입력 초기화, `dailyObserve.v1` 불변 | PASS | confirm 취소 시 보존, 승인 시 `{}`로 비워지고 textarea 초기화, `dailyObserve.v1` 문자열 동일 |
+| 7 | 기록 삭제로 7일 미만: 오류 없이 전환, 저장 리플렉션 보존 | PASS | 미저장+5일: `5/7일` 진행률·배너 제거. 저장됨+기록 2건 삭제: 답변 보존·표시, 삭제된 날 "(삭제된 기록)" 표시 |
+| 8 | 리플렉션 키 손상/비어 있음 | PASS | `{broken`·`[1,2]`·비정상 레코드(`"str"`, `days:"x"`)·키 없음 모두 오류 없이 동작, 손상 키 위에 저장하면 정상 JSON으로 복구 |
+| 9 | 특수문자 텍스트 표시, `dailyObserve.v1` 구조 불변 | PASS | `<img onerror>`·`<script>`·`&` 입력이 텍스트로 저장·표시(전역 플래그 미설정, img/script 요소 0). v1 키·구조 불변 |
+| 10 | 탭 3개·활성·375px 가로 스크롤 없음, 골드 라인·터치 44px | PASS | 3개 탭 각 109x61(한 줄 배치, 「주간 리플렉션」은 탭 안에서 2줄 줄바꿈), `aria-current` 정확, 화면 A·B·C·D scrollWidth 375·폭 초과 요소 0(200자 무공백 문자열 포함), 질문 카드 좌측 골드 5px, 버튼 44px·textarea 16px |
+| (11) | 콘솔 오류 없음, file:// | PASS(부분 미검증) | 콘솔 JS 오류·전역 error 이벤트 0(404 2건은 리소스 목록에 없어 favicon으로 추정). file:// 미검증 |
+
+## 2. 트리거 (storage.js `reflectionStatus`)
+| 시나리오 | 결과 |
+|----------|------|
+| 기록 0일 | count 0, ready false |
+| 6일 | count 6, ready false |
+| 6일 + 예정일(+2·+5일) 2건 | count 6 유지(미래 제외) PASS |
+| 7일 | ready true, cycleStart = 가장 이른 날(12-05) |
+| 8일 | 가장 오래된 7일(12-04~12-10)이 대상, 오늘(12-11)은 제외 PASS |
+| 서로 다른 날짜 기준 | 날짜 키 기준 집계(같은 날 재저장은 중복 증가 없음) |
+
+## 3. 화면 D·배너 세부
+- 같은 해시로 재이동 시 재렌더되지 않는 것은 `App.go` 사용 시와 달리 단순 `location.hash` 대입 때문(테스트 중 발견한 오인 사항, 앱 버그 아님)
+- `window.ReflectionBanner` 부재·`create()` 예외·`null` 반환 모두 화면 A·B 정상 렌더, 배너 0, 콘솔 오류 0
+- 닫기는 sessionStorage에 주기 시작일 저장, 새 세션(저장 제거) 시 재표시 PASS
+- 리플렉션 저장 후 화면 A·B 배너 미표시 PASS, 삭제 후 다시 표시 PASS
+
+## 4. 회귀
+| 항목 | 결과 |
+|------|------|
+| 15일 범위 | -7·+7 작성 가능, ±8 거부 후 `#/today`로 정리 + 안내 문구, 미래 배지 표시 PASS |
+| 화면 B | 15개 카드(12-18~12-04), 요약 "7/15일 기록", .txt/.json 버튼 활성, 클릭 시 Blob 1건·성공 안내 PASS |
+| XSS | 화면 A 입력·화면 C 상세 `<script>`·`<b>`가 텍스트로만 표시(요소 0, 플래그 미설정) PASS |
+| 화면 C | 정상 렌더, 탭은 "7일 기록" 활성 |
+| 이미지 내보내기 | 이번 범위 밖(`export-image.js` 미구현, 화면 B 버튼은 2개) — 해당 없음 |
+
+## 5. 발견 사항
+치명 0건, 주요 1건, 경미 2건.
+| # | 심각도 | 위치 | 내용 | 재현 절차 | 권장 수정 |
+|---|--------|------|------|-----------|-----------|
+| 1 | 주요 | `js/storage.js:197` (`saved` 계산), 영향: `js/reflection.js:41` (배너 조건) | 리플렉션을 저장한 뒤 기존 대상 7일보다 **더 이른 날짜**(-7일 등)에 새 기록을 추가하면 `cycleStart`가 앞당겨져 `getReflection(cycleStart)`가 null → `saved:false`가 되어, 이미 완료한 리플렉션인데 화면 A·B에 배너가 다시 표시됨. 화면 D는 `savedCycleStart` 우선이라 저장본이 정상 표시되어 배너와 화면이 불일치. 첫 주기만 구현한다는 결정(질문 16)과도 어긋남 | 1) 7일 기록(12-05~12-11) → 리플렉션 저장 2) 화면 A에서 `?date=2026-12-04` 기록 저장(8번째, 15일 범위 내) 3) 화면 A·B 상단에 배너 재표시, `reflectionStatus()` → `cycleStart:"2026-12-04", saved:false, savedCycleStart:"2026-12-05"` | `saved`를 `!!savedCycleStart`(저장된 주기가 하나라도 있으면 true)로 계산하거나, 배너 조건에서 `status.savedCycleStart`도 확인(`status.saved \|\| status.savedCycleStart`이면 null 반환). 질문 16(첫 주기만) 취지에 부합 |
+| 2 | 경미 | `js/reflection.js:130-131`·`js/storage.js` (spec 3항 불일치) | spec 3항의 `reflectionStatus()` 반환은 `{count, ready, cycleStart, days, saved}`이나 구현은 `savedCycleStart`가 추가됨(하위호환 확장). spec 미갱신 | spec 3항 반환 필드에 `savedCycleStart` 추가 명시 |
+| 3 | 경미 | `index.html:13-16` / 375px | 「주간 리플렉션」 탭 글자가 좁은 폭에서 탭 안에서 2줄로 줄바꿈되어 다른 탭보다 시각적으로 답답함(가로 스크롤은 없음, 기능 문제 아님) | 필요 시 탭 글자 크기 축소 또는 탭 이름 단축 검토(선택) |
+
+## 6. 미검증 항목과 사유
+- file:// 더블클릭 실행: 내장 브라우저가 file:// 스크립트를 실행하지 않음(1~3차와 동일)
+- 화면 D "(기록 없음)" 표시: 미저장 상태의 대상 7일은 정의상 모두 기록이 있어 UI로 재현 불가(코드 `buildDayCard`만 확인, 추측 PASS 아님)
+- 자정 경과·월말·연말 경계의 리플렉션 대상 계산: 모의 시계 미실행
+- 실기기(iOS Safari·Android Chrome), 키보드 조작·스크린리더 낭독: 미수행
+- 저장 실패(용량 초과·차단) 시 `role="alert"` 안내: 미재현(코드 확인만)
+
+## 7. 정리 사항
+- localStorage·sessionStorage 테스트 데이터 삭제(키 0개), 가로챈 `URL.createObjectURL`·`confirm`·`ReflectionBanner` 원복, 375px 뷰포트 에뮬레이션 해제, 서버(8100) 중지. 소스 코드·`.claude/launch.json` 변경 없음

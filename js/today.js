@@ -253,6 +253,7 @@
       updateBadge();
       updateProgress();
       showMessage('ok', '저장되었습니다.');
+      refreshBanner();
     });
 
     var form = el('form', { class: 'today-form', novalidate: true }, [
@@ -263,8 +264,22 @@
     ]);
     form.addEventListener('submit', function (e) { e.preventDefault(); });
 
+    /* ---------- 리플렉션 배너 (없으면 생략) ---------- */
+    var bannerSlot = el('div', { class: 'today-banner-slot' });
+    function refreshBanner() {
+      var node = null;
+      try {
+        if (window.ReflectionBanner && typeof window.ReflectionBanner.create === 'function') {
+          node = window.ReflectionBanner.create();
+        }
+      } catch (e) { node = null; }
+      bannerSlot.textContent = '';
+      if (node && node.nodeType === 1) bannerSlot.appendChild(node);
+    }
+
     /* ---------- 조립 ---------- */
-    container.appendChild(el('div', { class: 'today' }, [header, form]));
+    container.appendChild(el('div', { class: 'today' }, [bannerSlot, header, form]));
+    refreshBanner();
     baseline = snapshot();
     updateBadge();
     updateProgress();

@@ -132,8 +132,118 @@
     return out;
   }
 
+  /* 주간 리플렉션 저장소 (별도 키, 주기 시작일을 키로 사용) */
+  var REFLECTION_KEY = 'dailyObserve.reflection.v1';
+  var REFLECTION_DAYS = 7;
+
+  function readReflections() {
+    try {
+      var raw = window.localStorage.getItem(REFLECTION_KEY);
+      if (!raw) return {};
+      var data = JSON.parse(raw);
+      return isPlainObject(data) ? data : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeReflections(obj) {
+    try {
+      window.localStorage.setItem(REFLECTION_KEY, JSON.stringify(obj));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isValidDays(days) {
+    if (!Array.isArray(days) || days.length === 0 || days.length > REFLECTION_DAYS) return false;
+    for (var i = 0; i < days.length; i++) {
+      if (!isValidDate(days[i])) return false;
+    }
+    return true;
+  }
+
+  // 형식이 올바른 리플렉션만 정규화해 반환, 아니면 null
+  function normalizeReflection(rec) {
+    if (!isPlainObject(rec) || !isValidDays(rec.days)) return null;
+    return {
+      days: rec.days.slice(),
+      r1: typeof rec.r1 === 'string' ? rec.r1 : '',
+      r2: typeof rec.r2 === 'string' ? rec.r2 : '',
+      r3: typeof rec.r3 === 'string' ? rec.r3 : '',
+      updatedAt: typeof rec.updatedAt === 'string' ? rec.updatedAt : ''
+    };
+  }
+
+  function getReflection(start) {
+    if (!isValidDate(start)) return null;
+    var all = readReflections();
+    if (!Object.prototype.hasOwnProperty.call(all, start)) return null;
+    return normalizeReflection(all[start]);
+  }
+
+  function reflectionStatus() {
+    var all = readAll();
+    var t = today();
+    var dates = Object.keys(all).filter(function (d) {
+      return isValidDate(d) && d <= t && hasContent(all[d]);
+    }).sort();
+    var count = dates.length;
+    var days = dates.slice(0, REFLECTION_DAYS);
+    var ready = count >= REFLECTION_DAYS;
+    var cycleStart = ready ? days[0] : null;
+
+    var stored = readReflections();
+    var starts = Object.keys(stored).filter(function (k) {
+      return isValidDate(k) && normalizeReflection(stored[k]) !== null;
+    }).sort();
+    var savedCycleStart = starts.length ? starts[0] : null;
+    // 이미 저장된 리플렉션 주기가 하나라도 있으면 saved (첫 주기만 구현)
+    var saved = savedCycleStart !== null;
+
+    return {
+      count: count,
+      ready: ready,
+      cycleStart: cycleStart,
+      days: days,
+      saved: saved,
+      savedCycleStart: savedCycleStart
+    };
+  }
+
+  function saveReflection(start, days, answers) {
+    if (!isValidDate(start) || !isValidDays(days)) return false;
+    var a = isPlainObject(answers) ? answers : {};
+    var rec = {
+      days: days.slice(),
+      r1: typeof a.r1 === 'string' ? a.r1 : '',
+      r2: typeof a.r2 === 'string' ? a.r2 : '',
+      r3: typeof a.r3 === 'string' ? a.r3 : ''
+    };
+    if (rec.r1.trim() === '' && rec.r2.trim() === '' && rec.r3.trim() === '') return false;
+    rec.updatedAt = nowIso();
+    var all = readReflections();
+    all[start] = rec;
+    return writeReflections(all);
+  }
+
+  function removeReflection(start) {
+    if (!isValidDate(start)) return false;
+    var all = readReflections();
+    if (!Object.prototype.hasOwnProperty.call(all, start)) return true;
+    delete all[start];
+    return writeReflections(all);
+  }
+
   window.DailyStore = {
     getAll: function () { return readAll(); },
+
+    reflectionStatus: reflectionStatus,
+    getReflection: getReflection,
+    saveReflection: saveReflection,
+    removeReflection: removeReflection,
+
 
     get: function (date) {
       if (!isValidDate(date)) return null;

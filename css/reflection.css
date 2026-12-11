@@ -1,0 +1,154 @@
+/* Daily Observe - 화면 D: 주간 리플렉션 + 공용 배너 */
+.reflect-title {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--navy);
+}
+.reflect-intro { margin: 0 0 16px; color: var(--text); }
+
+.reflect-section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+.reflect-days-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.reflect-toggle-all { min-height: 44px; }
+
+/* 대상 7일 카드 */
+.reflect-days { margin-bottom: 20px; }
+.reflect-day {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  box-shadow: 0 1px 2px rgba(31, 42, 68, 0.06);
+}
+.reflect-day-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--navy);
+}
+.reflect-day-badge {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #86652A;
+}
+.reflect-day-badge-empty { color: var(--muted); font-weight: 400; }
+.reflect-day-body { padding: 0 14px 14px; }
+.reflect-day-list { list-style: none; margin: 0; padding: 0; }
+.reflect-day-item { padding: 10px 0; border-top: 1px solid var(--line); }
+.reflect-day-q {
+  margin: 0 0 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.reflect-day-answer { margin: 0; white-space: pre-wrap; }
+.reflect-day-score { font-size: 1.25rem; font-weight: 800; color: var(--navy); }
+.reflect-day-score-max { color: var(--muted); }
+.reflect-empty { margin: 0; color: var(--muted); }
+
+/* 질문 카드 */
+.reflect-q {
+  border-left: 5px solid var(--gold);
+}
+.reflect-q-label { display: block; margin-bottom: 10px; }
+.reflect-q-no {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #86652A;
+}
+.reflect-q-text {
+  display: block;
+  margin-top: 2px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.reflect-textarea {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--navy);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+/* 저장·삭제·메시지 */
+.reflect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.reflect-actions .btn[hidden] { display: none; }
+.reflect-msg { margin: 10px 0 0; font-weight: 700; }
+.reflect-msg:empty { display: none; }
+.reflect-msg-ok { color: #2F5D34; }
+.reflect-msg-error { color: var(--danger); }
+
+/* 마무리 */
+.reflect-closing {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 3px solid var(--gold);
+  text-align: center;
+}
+.reflect-closing-text { margin: 0 0 4px; font-weight: 700; color: var(--navy); }
+.reflect-source { margin: 0; font-size: 0.875rem; color: var(--muted); }
+
+/* 진행률 */
+.reflect-progress { text-align: center; }
+.reflect-progress-num {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+.reflect-progress-bar {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--line);
+  overflow: hidden;
+}
+.reflect-progress-fill { display: block; height: 100%; background: var(--gold); }
+.reflect-progress-msg { margin: 12px 0 0; }
+
+/* 공용 배너 (화면 A·B에 삽입) */
+.reflect-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  background: #FFF8E6;
+  border: 1px solid var(--gold);
+  border-left: 5px solid var(--gold);
+  border-radius: var(--radius);
+}
+.reflect-banner-msg { margin: 0; font-weight: 700; color: var(--navy); }
+.reflect-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }

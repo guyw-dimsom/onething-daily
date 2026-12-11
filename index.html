@@ -8,6 +8,12 @@
   <link rel="stylesheet" href="css/today.css">
   <link rel="stylesheet" href="css/history.css">
   <link rel="stylesheet" href="css/detail.css">
+  <link rel="stylesheet" href="css/reflection.css">
+  <style>
+    /* 탭 3개: 좁은 화면에서 줄바꿈 허용, 가로 스크롤 방지 */
+    .tabs { flex-wrap: wrap; }
+    .tab { min-width: 0; padding: 4px 8px; text-align: center; }
+  </style>
 </head>
 <body>
   <div class="app">
@@ -20,6 +26,7 @@
     <nav class="tabs" aria-label="화면 이동">
       <a class="tab" data-tab="today" href="#/today">오늘 기록</a>
       <a class="tab" data-tab="history" href="#/history">7일 기록</a>
+      <a class="tab" data-tab="reflection" href="#/reflection">주간 리플렉션</a>
     </nav>
 
     <main id="screen" class="screen" tabindex="-1"></main>
@@ -35,6 +42,7 @@
 
   <script src="js/storage.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/reflection.js"></script>
   <script src="js/today.js"></script>
   <script src="js/export.js"></script>
   <script src="js/history.js"></script>

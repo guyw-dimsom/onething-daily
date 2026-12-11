@@ -140,6 +140,14 @@
 
     var root = el('section', { class: 'history', 'aria-label': '앞뒤 7일 기록' });
 
+    // 리플렉션 배너: 최상단 (ReflectionBanner 가 없거나 오류면 생략)
+    try {
+      if (window.ReflectionBanner && typeof window.ReflectionBanner.create === 'function') {
+        var banner = window.ReflectionBanner.create();
+        if (banner && banner.nodeType === 1) root.appendChild(banner);
+      }
+    } catch (e) { /* 배너 오류는 화면에 영향 없음 */ }
+
     root.appendChild(el('p', { class: 'history-summary', role: 'status', text: count + '/' + DailyStore.windowSize() + '일 기록' }));
 
     var hasAny = false;

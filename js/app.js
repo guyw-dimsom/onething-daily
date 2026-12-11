@@ -40,6 +40,7 @@ window.Screens = window.Screens || {};
       return { name: 'today', params: { query: query } };
     }
     if (path === '/history') return { name: 'history', params: {} };
+    if (path === '/reflection') return { name: 'reflection', params: {} };
     var m = /^\/day\/([^/]+)$/.exec(path);
     if (m) {
       var date;
@@ -51,7 +52,8 @@ window.Screens = window.Screens || {};
   }
 
   function updateTabs(name) {
-    var active = name === 'today' ? 'today' : 'history'; // detail은 '7일 기록' 탭 활성
+    // detail은 '7일 기록' 탭 활성
+    var active = name === 'today' ? 'today' : (name === 'reflection' ? 'reflection' : 'history');
     var tabs = document.querySelectorAll('[data-tab]');
     for (var i = 0; i < tabs.length; i++) {
       if (tabs[i].getAttribute('data-tab') === active) tabs[i].setAttribute('aria-current', 'page');
